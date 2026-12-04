@@ -1,12 +1,15 @@
 import { ChatGoogleGenerativeAI } from '@langchain/google-genai';
 import { createReactAgent } from '@langchain/langgraph/prebuilt';
 import { createAgentTools } from '../config/agent.tools.js';
-import { MODEL_NAME } from '../config/gemini.config.js';
+import {
+  MODEL_NAME,
+  withGeminiModelFallback,
+} from '../config/gemini.config.js';
 import * as aiService from './ai.service.js';
 
-let model;
+const models = new Map();
 
-const getModel = () => {
+const getModel = (modelName) => {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
     const error = new Error('AI features are unavailable because GEMINI_API_KEY is not configured.');
@@ -14,13 +17,13 @@ const getModel = () => {
     throw error;
   }
 
-  if (!model) {
-    model = new ChatGoogleGenerativeAI({
-      model: MODEL_NAME,
+  if (!models.has(modelName)) {
+    models.set(modelName, new ChatGoogleGenerativeAI({
+      model: modelName,
       apiKey,
-    });
+    }));
   }
-  return model;
+  return models.get(modelName);
 };
 
 const buildSystemInstruction = (data) => `You are a professional resume consultant helping a user build their resume through conversation.
@@ -61,12 +64,6 @@ export const runInterviewAgent = async (data) => {
 
   const tools = createAgentTools(context, aiService);
 
-  const agent = createReactAgent({
-    llm: getModel(),
-    tools,
-    prompt: buildSystemInstruction(data),
-  });
-
   const messages = [];
 
   for (const msg of data.conversationHistory || []) {
@@ -79,16 +76,30 @@ export const runInterviewAgent = async (data) => {
 
   messages.push({ role: 'user', content: data.message });
 
-  const result = await agent.invoke({ messages });
+  getModel(MODEL_NAME);
+  const result = await withGeminiModelFallback((modelName) => {
+    const agent = createReactAgent({
+      llm: getModel(modelName),
+      tools,
+      prompt: buildSystemInstruction(data),
+    });
+    return agent.invoke({ messages });
+  });
 
   const lastMessage = result.messages[result.messages.length - 1];
-  const message =
-    typeof lastMessage.content === 'string'
-      ? lastMessage.content
-      : 'I can help you with your resume. What would you like to work on?';
+  const messageContent = lastMessage?.content;
+  const message = typeof messageContent === 'string'
+    ? messageContent
+    : Array.isArray(messageContent)
+      ? messageContent
+        .filter((part) => typeof part?.text === 'string')
+        .map((part) => part.text)
+        .join('\n')
+        .trim()
+      : '';
 
   return {
-    message,
+    message: message || 'I can help you with your resume. What would you like to work on?',
     extractedData: context.lastExtractedData,
     isComplete: context.lastExtractedData !== null,
   };

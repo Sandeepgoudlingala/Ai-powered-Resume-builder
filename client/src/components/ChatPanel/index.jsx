@@ -34,15 +34,17 @@ function ChatPanel() {
         setIsLoadingHistory(false);
         return;
       }
+      setIsLoadingHistory(true);
       try {
         const history = await getChatHistory(resume._id);
         if (history && history.length > 0) {
           setMessages(history);
         }
       } catch (error) {
-        // Chat history may not exist yet
+        toast.error(error.response?.data?.message || error.message || 'Failed to load chat history');
+      } finally {
+        setIsLoadingHistory(false);
       }
-      setIsLoadingHistory(false);
     };
 
     loadHistory();
@@ -68,15 +70,18 @@ function ChatPanel() {
       const response = await chatWithAgent(resume._id, text);
       const assistantMessage = {
         role: 'assistant',
-        content: response.message || response,
+        content: typeof response?.message === 'string'
+          ? response.message
+          : 'I could not generate a response. Please try again.',
         timestamp: new Date().toISOString(),
-        extractedData: response.extractedData || null,
+        extractedData: response?.extractedData || null,
       };
       setMessages((prev) => [...prev, assistantMessage]);
     } catch (error) {
-      toast.error('Failed to get AI response');
+      toast.error(error.response?.data?.message || error.message || 'Failed to get AI response');
+    } finally {
+      setIsLoading(false);
     }
-    setIsLoading(false);
   };
 
   const handleApplyData = (extractedData) => {
@@ -90,10 +95,10 @@ function ChatPanel() {
   };
 
   return (
-    <div className="chat-container flex-col h-full">
+    <div className="chat-container">
       {/* Quick Actions */}
       {messages.length === 0 && !isLoadingHistory && (
-        <div className="p-md flex-col gap-sm">
+        <div className="chat-empty-state p-md flex-col gap-sm">
           <div className="flex-col flex-center p-md">
             <div className="icon-circle icon-circle-purple mb-sm">
               <HiSparkles />
@@ -152,7 +157,7 @@ function ChatPanel() {
 
       {/* Input */}
       <div className="shrink-0 p-sm">
-        <ChatInput onSend={handleSend} isLoading={isLoading} />
+        <ChatInput onSend={handleSend} isLoading={isLoading || isLoadingHistory} />
       </div>
     </div>
   );

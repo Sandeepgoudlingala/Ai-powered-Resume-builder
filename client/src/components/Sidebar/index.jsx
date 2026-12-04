@@ -56,7 +56,7 @@ function Sidebar() {
       </div>
 
       {/* Tab content */}
-      <div className="sidebar-content">
+      <div className={`sidebar-content ${activeTab === 'ai' ? 'sidebar-content-chat' : ''}`}>
         {renderContent()}
       </div>
     </div>

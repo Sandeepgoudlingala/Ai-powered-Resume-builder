@@ -42,7 +42,8 @@ const detectSkillGaps = async (resumeId, jobDescription) => {
 
 const getChatHistory = async (resumeId) => {
   const response = await API.get(`/ai/chat-history/${resumeId}`);
-  return response.data;
+  const interviewHistory = response.data.find((history) => history.agentType === 'interview');
+  return interviewHistory?.messages || [];
 };
 
 export {

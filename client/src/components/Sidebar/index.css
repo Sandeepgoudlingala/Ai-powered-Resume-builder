@@ -41,3 +41,8 @@
   overflow-y: auto;
   padding: 16px;
 }
+.sidebar-content-chat {
+  display: flex;
+  min-height: 0;
+  overflow: hidden;
+}

@@ -58,21 +58,24 @@ const toAIServiceError = (error) => {
   return serviceError;
 };
 
-export const generateContentWithFallback = async (client, contents) => {
+export const withGeminiModelFallback = async (operation) => {
   try {
-    return await client.models.generateContent({ model: MODEL_NAME, contents });
+    return await operation(MODEL_NAME);
   } catch (primaryError) {
     if (!isModelUnavailable(primaryError)) {
       throw toAIServiceError(primaryError);
     }
 
     try {
-      return await client.models.generateContent({ model: FALLBACK_MODEL_NAME, contents });
+      return await operation(FALLBACK_MODEL_NAME);
     } catch (fallbackError) {
       throw toAIServiceError(fallbackError);
     }
   }
 };
+
+export const generateContentWithFallback = (client, contents) =>
+  withGeminiModelFallback((model) => client.models.generateContent({ model, contents }));
 
 const generateModelContent = async (contents) => {
   const client = getAIClient();

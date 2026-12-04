@@ -33,7 +33,7 @@ const initialResume = {
 function ResumeProvider({ children }) {
   const [resume, setResume] = useState(initialResume);
   const [activeSection, setActiveSection] = useState('personalInfo');
-  const [activeTab, setActiveTab] = useState('sections');
+  const [activeTab, setActiveTab] = useState('ai');
   const [isSaving, setIsSaving] = useState(false);
   const [lastSaved, setLastSaved] = useState(null);
   const [hasChanges, setHasChanges] = useState(false);

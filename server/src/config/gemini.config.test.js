@@ -4,6 +4,7 @@ import {
   FALLBACK_MODEL_NAME,
   generateContentWithFallback,
   MODEL_NAME,
+  withGeminiModelFallback,
 } from './gemini.config.js';
 
 test('uses the fallback model when Gemini reports temporary unavailability', async () => {
@@ -26,6 +27,22 @@ test('uses the fallback model when Gemini reports temporary unavailability', asy
 
   assert.equal(response.text, 'fallback response');
   assert.deepEqual(models, [MODEL_NAME, FALLBACK_MODEL_NAME]);
+});
+
+test('retries agent work with the fallback model after temporary unavailability', async () => {
+  const attemptedModels = [];
+  const result = await withGeminiModelFallback(async (model) => {
+    attemptedModels.push(model);
+    if (model === MODEL_NAME) {
+      const error = new Error('UNAVAILABLE');
+      error.status = 503;
+      throw error;
+    }
+    return 'agent response';
+  });
+
+  assert.equal(result, 'agent response');
+  assert.deepEqual(attemptedModels, [MODEL_NAME, FALLBACK_MODEL_NAME]);
 });
 
 test('does not retry non-transient Gemini errors', async () => {
