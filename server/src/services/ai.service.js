@@ -7,7 +7,9 @@ import { runInterviewAgent } from './agent.service.js';
 
 const parseJsonResponse = (text) => {
   if (typeof text !== 'string' || !text.trim()) {
-    throw new Error('AI returned an empty response. Please try again.');
+    const error = new Error('AI returned an empty response. Please try again.');
+    error.statusCode = 502;
+    throw error;
   }
 
   try { return JSON.parse(text); } catch (e) { /* continue */ }
@@ -34,7 +36,9 @@ const parseJsonResponse = (text) => {
     try { return JSON.parse(jsonStr); } catch (e) { /* continue */ }
   }
 
-  throw new Error('AI returned an invalid response. Please try again.');
+  const error = new Error('AI returned an invalid response. Please try again.');
+  error.statusCode = 502;
+  throw error;
 };
 
 // Interview Agent — uses Gemini function calling for autonomous tool use

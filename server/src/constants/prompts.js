@@ -39,8 +39,23 @@ Parse the resume and extract ALL information into this EXACT JSON format:
     "soft": ["skill1"],
     "languages": ["English"]
   },
-  "projects": [],
-  "certifications": []
+  "projects": [
+    {
+      "name": "",
+      "description": "",
+      "technologies": [],
+      "link": "",
+      "bullets": []
+    }
+  ],
+  "certifications": [
+    {
+      "name": "",
+      "issuer": "",
+      "date": "",
+      "link": ""
+    }
+  ]
 }
 
 Extract EVERYTHING you can find. Convert dates to YYYY-MM format. If information is missing, leave as empty string or empty array. Respond ONLY with valid JSON.`;
