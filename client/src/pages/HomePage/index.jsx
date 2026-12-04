@@ -78,8 +78,7 @@ function HomePage() {
       toast.success('Resume parsed and imported!');
       setShowUpload(false);
       setUploadFile(null);
-      // result is { success, data: resume } — use result.data._id
-      navigate(`/builder/${result.data._id}`);
+      navigate(`/builder/${result._id}`);
     } catch (error) {
       toast.error(error.response?.data?.message || 'Failed to parse resume');
     }

@@ -6,6 +6,10 @@ import { calculateOverallScore } from '../utils/scoreCalculator.js';
 import { runInterviewAgent } from './agent.service.js';
 
 const parseJsonResponse = (text) => {
+  if (typeof text !== 'string' || !text.trim()) {
+    throw new Error('AI returned an empty response. Please try again.');
+  }
+
   try { return JSON.parse(text); } catch (e) { /* continue */ }
 
   let jsonStr = null;
@@ -30,7 +34,7 @@ const parseJsonResponse = (text) => {
     try { return JSON.parse(jsonStr); } catch (e) { /* continue */ }
   }
 
-  return { error: 'Failed to parse AI response', raw: text };
+  throw new Error('AI returned an invalid response. Please try again.');
 };
 
 // Interview Agent — uses Gemini function calling for autonomous tool use

@@ -14,8 +14,16 @@ export const notFoundHandler = (req, res, next) => {
 export const errorHandler = (err, req, res, next) => {
   console.error('Error:', err.message);
 
-  res.status(err.statusCode || 500).json({
+  const statusCode = err.statusCode
+    || (err.name === 'CastError' ? 400 : null)
+    || (err.name === 'ValidationError' ? 400 : null)
+    || (err.type === 'entity.parse.failed' ? 400 : null)
+    || 500;
+
+  res.status(statusCode).json({
     success: false,
-    message: err.message || 'Something went wrong on the server.',
+    message: statusCode === 500
+      ? 'Something went wrong on the server.'
+      : err.message || 'Invalid request.',
   });
 };

@@ -11,6 +11,8 @@ import { verifyGoogleToken } from '../config/google.config.js';
 import { generateToken } from '../utils/jwt.utils.js';
 
 export const register = async (name, email, password) => {
+  email = email.trim().toLowerCase();
+  name = name.trim();
   const existing = await User.findOne({ email });
   if (existing) {
     const error = new Error('Email already registered.');
@@ -29,6 +31,7 @@ export const register = async (name, email, password) => {
 };
 
 export const emailLogin = async (email, password) => {
+  email = email.trim().toLowerCase();
   const user = await User.findOne({ email });
   if (!user || !user.password) {
     const error = new Error('Invalid email or password.');

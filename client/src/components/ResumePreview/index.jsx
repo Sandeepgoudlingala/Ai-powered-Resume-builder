@@ -16,6 +16,7 @@ import CreativeTemplate from '../templates/CreativeTemplate.jsx';
 import MinimalTemplate from '../templates/MinimalTemplate.jsx';
 import ExecutiveTemplate from '../templates/ExecutiveTemplate.jsx';
 import { HiArrowDownTray } from 'react-icons/hi2';
+import toast from 'react-hot-toast';
 
 function ResumePreview() {
   const { resume } = useContext(ResumeContext);
@@ -76,9 +77,10 @@ function ResumePreview() {
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
-      URL.revokeObjectURL(url);
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch (error) {
       console.error('PDF download failed:', error);
+      toast.error('Failed to generate PDF. Please try again.');
     } finally {
       setIsDownloading(false);
     }

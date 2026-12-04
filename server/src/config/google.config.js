@@ -24,7 +24,9 @@ const verifyGoogleToken = async (credential) => {
     };
   } catch (error) {
     console.error('Google token verification failed:', error.message);
-    throw new Error('Invalid Google token');
+    const authError = new Error('Invalid Google token');
+    authError.statusCode = 401;
+    throw authError;
   }
 };
 

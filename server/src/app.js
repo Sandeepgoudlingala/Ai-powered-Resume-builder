@@ -18,18 +18,15 @@ app.use(
     origin: (origin, callback) => {
       // Allow requests with no origin (mobile apps, Postman)
       if (!origin) return callback(null, true);
-      
-      const allowedPatterns = [
-        /^http:\/\/localhost:\d+$/,
-        /\.vercel\.app$/,
-      ];
 
-      const isAllowed = allowedPatterns.some((pattern) => pattern.test(origin));
-      if (isAllowed || origin === process.env.CLIENT_URL) {
-        callback(null, true);
-      } else {
-        callback(null, true); // Fallback allow for dev/prod flexibility
-      }
+      const configuredOrigins = (process.env.CLIENT_URL || '')
+        .split(',')
+        .map((value) => value.trim())
+        .filter(Boolean);
+      const isLocalDevelopmentOrigin =
+        process.env.NODE_ENV !== 'production' && /^http:\/\/localhost:\d+$/.test(origin);
+
+      callback(null, isLocalDevelopmentOrigin || configuredOrigins.includes(origin));
     },
     credentials: true,
   })

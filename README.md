@@ -49,7 +49,7 @@
 ## Getting Started (Local Development)
 
 ### Prerequisites
-- Node.js 18+
+- Node.js 20+
 - MongoDB Atlas account (or local MongoDB)
 - Google OAuth Client ID
 - Gemini API Key
@@ -118,6 +118,10 @@ Ai-powered-Resume-builder/
     |   +-- app.js           # Express app
     +-- vercel.json
     +-- package.json
+
+`CLIENT_URL` must be the exact frontend origin (scheme and host), not a path.
+For multiple trusted frontends, separate origins with commas. Localhost origins
+are allowed automatically only when `NODE_ENV` is not `production`.
 
 ---
 

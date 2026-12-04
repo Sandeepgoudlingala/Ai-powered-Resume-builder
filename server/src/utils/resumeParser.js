@@ -6,7 +6,7 @@ import { ai, MODEL_NAME } from '../config/gemini.config.js';
  * This completely avoids pdfjs-dist (and any library that wraps it like pdf-parse),
  * which crash in Vercel serverless because they cannot load a Web Worker.
  *
- * Gemini 2.5 Flash natively understands PDFs via inline base64 data — no parsing
+ * Gemini Flash natively understands PDFs via inline base64 data — no parsing
  * library required at all.
  */
 const extractTextFromPdf = async (buffer) => {

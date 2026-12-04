@@ -10,6 +10,11 @@ export const chat = async (req, res, next) => {
       return res.status(400).json({ success: false, message: 'resumeId and message are required.' });
     }
 
+    const resume = await Resume.findOne({ _id: resumeId, userId: req.user._id });
+    if (!resume) {
+      return res.status(404).json({ success: false, message: 'Resume not found.' });
+    }
+
     let chatHistory = await ChatHistory.findOne({
       resumeId,
       userId: req.user._id,
@@ -28,14 +33,13 @@ export const chat = async (req, res, next) => {
 
     chatHistory.messages.push({ role: 'user', content: message });
 
-    const resume = await Resume.findById(resumeId);
-
     const result = await aiService.chatWithInterviewAgent({
       message,
       conversationHistory: chatHistory.messages.slice(-20),
       currentSections: resume?.sections || {},
       sectionTargeted: sectionTargeted || '',
       targetRole: resume?.targetRole || '',
+      userId: req.user._id,
       resumeId,
       jobDescription: resume?.jobDescription || '',
     });
@@ -57,7 +61,12 @@ export const generateBullets = async (req, res, next) => {
       return res.status(400).json({ success: false, message: 'rawExperience is required.' });
     }
 
-    const resume = resumeId ? await Resume.findById(resumeId) : null;
+    const resume = resumeId
+      ? await Resume.findOne({ _id: resumeId, userId: req.user._id })
+      : null;
+    if (resumeId && !resume) {
+      return res.status(404).json({ success: false, message: 'Resume not found.' });
+    }
 
     const result = await aiService.generateBullets({
       rawExperience,

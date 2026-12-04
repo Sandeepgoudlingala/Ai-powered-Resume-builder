@@ -26,9 +26,15 @@ export const createAgentTools = (context, aiService) => {
           ? sectionData.text
           : sectionData;
 
-      await Resume.findByIdAndUpdate(context.resumeId, {
+      const resume = await Resume.findOneAndUpdate({
+        _id: context.resumeId,
+        userId: context.userId,
+      }, {
         $set: { [`sections.${sectionName}`]: dataToSave },
       });
+      if (!resume) {
+        throw new Error('Resume not found.');
+      }
 
       context.lastExtractedData = { section: sectionName, data: dataToSave };
 
@@ -67,7 +73,7 @@ export const createAgentTools = (context, aiService) => {
       jobDescription: z.string().optional().describe('The job description to score against.'),
     }),
     func: async ({ jobDescription }) => {
-      const resume = await Resume.findById(context.resumeId);
+      const resume = await Resume.findOne({ _id: context.resumeId, userId: context.userId });
       const result = await aiService.getAtsScore({
         sections: resume?.sections || {},
         jobDescription: jobDescription || context.jobDescription || '',
@@ -84,7 +90,7 @@ export const createAgentTools = (context, aiService) => {
       'Generates a professional summary based on all resume information gathered so far.',
     schema: z.object({}),
     func: async () => {
-      const resume = await Resume.findById(context.resumeId);
+      const resume = await Resume.findOne({ _id: context.resumeId, userId: context.userId });
       const result = await aiService.generateSummary({
         sections: resume?.sections || {},
         targetRole: context.targetRole || '',

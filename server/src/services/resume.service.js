@@ -50,12 +50,23 @@ export const getResumeById = async (resumeId, userId) => {
 };
 
 export const updateResume = async (resumeId, userId, updateData) => {
-  if (updateData.sections) {
-    updateData.sections = sanitizeSections(updateData.sections);
+  const allowedFields = ['title', 'templateId', 'targetRole', 'jobDescription', 'sections'];
+  const safeUpdate = Object.fromEntries(
+    Object.entries(updateData || {}).filter(([field]) => allowedFields.includes(field))
+  );
+  if (safeUpdate.sections) {
+    safeUpdate.sections = sanitizeSections(safeUpdate.sections);
   }
+
+  if (Object.keys(safeUpdate).length === 0) {
+    const error = new Error('No valid resume fields were provided.');
+    error.statusCode = 400;
+    throw error;
+  }
+
   const resume = await Resume.findOneAndUpdate(
     { _id: resumeId, userId },
-    { $set: updateData },
+    { $set: safeUpdate },
     { returnDocument: 'after' }
   );
   if (!resume) {

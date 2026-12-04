@@ -1,11 +1,12 @@
 import { ChatGoogleGenerativeAI } from '@langchain/google-genai';
 import { createReactAgent } from '@langchain/langgraph/prebuilt';
 import { createAgentTools } from '../config/agent.tools.js';
+import { MODEL_NAME } from '../config/gemini.config.js';
 import * as aiService from './ai.service.js';
 
 // Initialize the model
 const model = new ChatGoogleGenerativeAI({
-  model: 'gemini-3.5-flash',
+  model: MODEL_NAME,
   apiKey: process.env.GEMINI_API_KEY,
 });
 
@@ -39,6 +40,7 @@ CONVERSATION RULES:
 export const runInterviewAgent = async (data) => {
   const context = {
     resumeId: data.resumeId,
+    userId: data.userId,
     targetRole: data.targetRole || '',
     jobDescription: data.jobDescription || '',
     lastExtractedData: null,

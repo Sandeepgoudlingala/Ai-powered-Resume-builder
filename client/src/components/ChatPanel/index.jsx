@@ -80,11 +80,9 @@ function ChatPanel() {
   };
 
   const handleApplyData = (extractedData) => {
-    if (!extractedData) return;
+    if (!extractedData?.section) return;
     try {
-      Object.entries(extractedData).forEach(([section, data]) => {
-        updateSection(section, data);
-      });
+      updateSection(extractedData.section, extractedData.data);
       toast.success('Applied to resume!');
     } catch (error) {
       toast.error('Failed to apply data');
