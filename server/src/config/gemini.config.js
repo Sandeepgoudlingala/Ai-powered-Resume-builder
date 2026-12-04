@@ -1,11 +1,26 @@
 import { GoogleGenAI } from "@google/genai";
 
-const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 const MODEL_NAME = "gemini-3.5-flash-lite";
+let ai;
+
+const getAIClient = () => {
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) {
+    const error = new Error('AI features are unavailable because GEMINI_API_KEY is not configured.');
+    error.statusCode = 503;
+    throw error;
+  }
+
+  if (!ai) {
+    ai = new GoogleGenAI({ apiKey });
+  }
+  return ai;
+};
 
 const generateContent = async (prompt) => {
+  const client = getAIClient();
   try {
-    const response = await ai.models.generateContent({
+    const response = await client.models.generateContent({
       model: MODEL_NAME,
       contents: prompt,
     });
@@ -16,4 +31,4 @@ const generateContent = async (prompt) => {
   }
 };
 
-export { ai, MODEL_NAME, generateContent };
+export { getAIClient, MODEL_NAME, generateContent };

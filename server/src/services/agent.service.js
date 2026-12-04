@@ -4,11 +4,24 @@ import { createAgentTools } from '../config/agent.tools.js';
 import { MODEL_NAME } from '../config/gemini.config.js';
 import * as aiService from './ai.service.js';
 
-// Initialize the model
-const model = new ChatGoogleGenerativeAI({
-  model: MODEL_NAME,
-  apiKey: process.env.GEMINI_API_KEY,
-});
+let model;
+
+const getModel = () => {
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) {
+    const error = new Error('AI features are unavailable because GEMINI_API_KEY is not configured.');
+    error.statusCode = 503;
+    throw error;
+  }
+
+  if (!model) {
+    model = new ChatGoogleGenerativeAI({
+      model: MODEL_NAME,
+      apiKey,
+    });
+  }
+  return model;
+};
 
 const buildSystemInstruction = (data) => `You are a professional resume consultant helping a user build their resume through conversation.
 
@@ -49,7 +62,7 @@ export const runInterviewAgent = async (data) => {
   const tools = createAgentTools(context, aiService);
 
   const agent = createReactAgent({
-    llm: model,
+    llm: getModel(),
     tools,
     prompt: buildSystemInstruction(data),
   });

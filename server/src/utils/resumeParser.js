@@ -1,4 +1,4 @@
-import { ai, MODEL_NAME } from '../config/gemini.config.js';
+import { getAIClient, MODEL_NAME } from '../config/gemini.config.js';
 
 /**
  * Extracts plain text from a PDF buffer using Gemini's native PDF understanding.
@@ -12,7 +12,7 @@ import { ai, MODEL_NAME } from '../config/gemini.config.js';
 const extractTextFromPdf = async (buffer) => {
   const base64Data = buffer.toString('base64');
 
-  const response = await ai.models.generateContent({
+  const response = await getAIClient().models.generateContent({
     model: MODEL_NAME,
     contents: [
       {
